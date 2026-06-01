@@ -1,0 +1,72 @@
+# ── Laravel / PHP build output ─────────────────────────────────
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/public/fonts-manifest.dev.json
+_ide_helper.php
+_ide_helper_models.php
+.phpactor.json
+.phpunit.result.cache
+.phpunit.cache
+*.phar
+
+# ── Storage / runtime ──────────────────────────────────────────
+/storage/*.key
+/storage/pail
+/storage/framework/cache/data
+/storage/framework/sessions
+/storage/framework/views
+/storage/logs/*.log
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+
+# ── Logs ────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── Environment / secrets ──────────────────────────────────────
+.env
+.env.backup
+.env.production
+.env.local
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+secrets/
+private/
+.secrets/
+
+# ── Editors / IDE ───────────────────────────────────────────────
+/.idea
+/.vscode
+/.nova
+/.zed
+/.codex
+/.cursor
+*.swp
+*.swo
+*~
+.history/
+Homestead.json
+Homestead.yaml
+
+# ── OS files ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude / AI tooling ─────────────────────────────────────────
+.claude/
+.claude_history
+.cursorignore
+.github-copilot/
+
+# ── Misc ────────────────────────────────────────────────────────
+/.npmrc

@@ -1,0 +1,60 @@
+# Compose para correr SecuTrack PT localmente.
+# La app Android NO va aqui — corre nativa contra http://10.0.2.2:8000.
+#
+# Uso (cuando estes listo):
+#   cp secutrack-pt/.env.example secutrack-pt/.env
+#   docker compose up -d --build
+#
+# El primer arranque tarda porque baja msodbcsql18 + sqlsrv (~2 GB).
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: secutrack-sql
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Strong!Passw0rd"
+      MSSQL_PID: Developer
+    ports:
+      # Host 14332 -> container 1433 (no choca con el 1433 de Windows
+      # ni con los 14330/14331 de otras apps del portafolio).
+      - "14332:1433"
+    volumes:
+      - secutrack_mssql:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P Strong!Passw0rd -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./secutrack-pt
+      dockerfile: Dockerfile
+    container_name: secutrack-api
+    restart: unless-stopped
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    environment:
+      APP_NAME: SecuTrack
+      APP_ENV: production
+      APP_DEBUG: "true"
+      APP_KEY: "${APP_KEY:-base64:HwQwYFQsnAYl+LegQ/4fb2PFtBVEZH7ToqBMzM0ZX/g=}"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: sqlsrv
+      DB_HOST: sqlserver
+      DB_PORT: "1433"
+      DB_DATABASE: secutrack
+      DB_USERNAME: sa
+      DB_PASSWORD: "Strong!Passw0rd"
+      DB_ENCRYPT: "yes"
+      DB_TRUST_SERVER_CERTIFICATE: "true"
+      SEED_ON_BOOT: "false"
+    ports:
+      - "8000:8000"
+
+volumes:
+  secutrack_mssql:
+    driver: local
